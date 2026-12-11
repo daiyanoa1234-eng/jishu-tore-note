@@ -6,7 +6,7 @@
   <title>自主トレノート｜自主トレ用紙の作成</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="data.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
   <header class="app-header">
@@ -87,7 +87,7 @@
       <div class="preview-stage" id="stage">
         <div id="paper-wrap">
           <article id="paper" class="paper" aria-label="自主トレ用紙">
-            <div id="paper-status" class="paper-status">医療者確認前・試し印刷用／患者配布不可</div>
+            <div id="paper-status" class="paper-status">医療者確認前・患者配布不可</div>
             <header class="paper-header"><h2>自主トレーニング</h2><svg class="paper-symbol" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#note-mark"/></svg></header>
             <div class="paper-meta">
               <div class="patient-line">お名前 <span></span> 様</div><div id="paper-date"></div>
@@ -100,7 +100,7 @@
             </footer>
           </article>
           <article id="calendar-paper" class="paper calendar-paper" aria-label="裏面・運動記録カレンダー" hidden>
-            <div class="paper-status">医療者確認前・試し印刷用／患者配布不可</div>
+            <div class="paper-status">医療者確認前・患者配布不可</div>
             <header class="paper-header">
               <h2>運動記録カレンダー</h2>
               <svg class="paper-symbol" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#note-mark"/></svg>
@@ -119,7 +119,6 @@
         <div class="output-title"><h2 id="output-title">仕上がりと出力</h2><span id="approval-status">未確認</span></div>
         <div id="errors" class="errors" role="status" aria-live="polite"></div>
         <div class="output-actions">
-          <button id="trial" class="secondary" disabled>確認用の試し印刷</button>
           <button id="review" class="secondary" disabled>仕上がりを確認</button>
           <button id="print" class="primary" disabled>印刷 / PDF保存</button>
         </div>
@@ -130,14 +129,14 @@
   </main>
 
   <div id="toast" class="toast" role="status" hidden></div>
-  <div id="print-block">出力できません。画面に戻り、種目数・必須項目・画像・用紙のはみ出しを確認してください。</div>
+  <div id="print-block">出力できません。画面に戻り、入力内容と医療者の確認状態を確認してください。</div>
   <dialog id="review-dialog" aria-labelledby="review-title">
     <form method="dialog">
       <h2 id="review-title">配布前の仕上がり確認</h2>
       <p>担当の医療者が、現在の用紙について3項目を確認してください。</p>
       <label class="check"><input type="checkbox" required>運動の適応、姿勢・動作・実施量・注意事項を確認しました。</label>
       <label class="check"><input type="checkbox" required>すべての画像が運動内容に合い、説明として適切なことを確認しました。</label>
-      <label class="check"><input type="checkbox" required>試し印刷で、印刷するすべての面の文字・画像・収まりを確認しました。</label>
+      <label class="check"><input type="checkbox" required>A4プレビューで、印刷するすべての面の文字・画像・収まりを確認しました。</label>
       <p class="subtext">掲載内容、順番、用紙設定を変更すると、確認は解除されます。</p>
       <div class="dialog-actions">
         <button type="button" id="cancel-review" class="secondary">戻る</button>

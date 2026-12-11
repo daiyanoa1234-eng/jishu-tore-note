@@ -18,15 +18,11 @@
   let query = '';
   const thumbnails = new Map();
   let approved = false;
-  let trialOffered = false;
-  let trialMode = false;
   let toastTimer;
   let previousMessage;
 
   function invalidate() {
     approved = false;
-    trialOffered = false;
-    trialMode = false;
     updateStatus();
   }
 
@@ -95,9 +91,9 @@
 
   function updateStatus() {
     $('approval-status').textContent = approved ? '医療者による確認済み（今回の内容）' : '未確認';
-    const status = approved && !trialMode
-      ? '医療者による内容・画像・A4版面の確認済み'
-      : '医療者確認前・試し印刷用／患者配布不可';
+    const status = approved
+      ? '医療者による内容・画像・A4プレビューの確認済み'
+      : '医療者確認前・患者配布不可';
     for (const banner of document.querySelectorAll('.paper-status')) banner.textContent = status;
     document.querySelector('.notice strong').textContent = approved
       ? '医療者による確認済み・今回の内容のみ' : '開発用プレビュー・医療者確認前';
@@ -397,7 +393,7 @@
     const errors = problems();
     const message = errors.length ? errors.map(error => error.message).join('\n') : approved
       ? '今回の用紙を配布用に出力できます。'
-      : '試し印刷で版面を確認してください。配布用出力には医療者の確認が必要です。';
+      : 'A4プレビューを見て「仕上がりを確認」に進んでください。';
     if (message !== previousMessage) {
       for (const input of document.querySelectorAll('[aria-invalid]')) input.removeAttribute('aria-invalid');
       if (errors.length) {
@@ -428,44 +424,38 @@
       $('errors').classList.toggle('needs-fix', errors.length > 0);
       previousMessage = message;
     }
-    $('trial').disabled = errors.length > 0;
     $('review').disabled = errors.length > 0;
-    $('print').disabled = errors.length > 0 || !approved;
-    document.body.classList.toggle('print-ready', errors.length === 0);
+    const canPrint = approved && errors.length === 0;
+    $('print').disabled = !canPrint;
+    document.body.classList.toggle('print-ready', canPrint);
+    $('print-block').textContent = errors.length
+      ? '出力できません。画面に戻って修正してください。\n' + errors.map(error => error.message).join('\n')
+      : '医療者確認前・患者配布不可。画面に戻り、「仕上がりを確認」で現在の用紙を確認してください。';
     return errors;
   }
 
-  // 印刷と確認。試し印刷と3項目の明示確認は、現在の内容についてのみ有効。
-  function printSheet(trial) {
-    if (validate().length || (!trial && !approved)) return;
-    trialMode = trial;
-    updateStatus();
+  // 現在のプレビューを医療者が明示確認した後に、配布用の印刷を許可する。
+  function printSheet() {
+    if (validate().length || !approved) return;
     try {
       window.print();
     } catch {
-      trialMode = false;
-      updateStatus();
-      toast('印刷画面を開けません。通常のブラウザでこの用紙を開き、試し印刷してください。');
+      toast('印刷画面を開けません。通常のブラウザでこの用紙を開いてください。');
     }
   }
 
   function openReview() {
     if (validate().length) return;
-    if (!trialOffered) {
-      toast('先に「確認用の試し印刷」で実際のA4版面を確認してください。');
-      return;
-    }
     const dialog = $('review-dialog');
     dialog.querySelector('form').reset();
     dialog.showModal();
   }
 
-  $('trial').addEventListener('click', () => printSheet(true));
-  $('print').addEventListener('click', () => printSheet(false));
+  $('print').addEventListener('click', printSheet);
   $('review').addEventListener('click', openReview);
   $('cancel-review').addEventListener('click', () => $('review-dialog').close());
   $('review-dialog').querySelector('form').addEventListener('submit', event => {
-    if (!trialOffered || validate().length || !event.currentTarget.checkValidity()) {
+    if (validate().length || !event.currentTarget.checkValidity()) {
       event.preventDefault();
       return;
     }
@@ -477,15 +467,10 @@
 
   window.addEventListener('beforeprint', () => {
     document.body.classList.add('print-measuring');
-    updateStatus();
-    const errors = validate();
-    if (trialMode && !errors.length) trialOffered = true;
+    validate();
     document.body.classList.remove('print-measuring');
-    $('print-block').textContent = '出力できません。画面に戻って修正してください。\n' + errors.map(error => error.message).join('\n');
   });
   window.addEventListener('afterprint', () => {
-    trialMode = false;
-    updateStatus();
     requestAnimationFrame(validate);
   });
 
