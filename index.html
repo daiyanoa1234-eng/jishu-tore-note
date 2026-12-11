@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>自主トレノート｜自主トレ用紙の作成</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <symbol id="note-mark" viewBox="0 0 40 40">
+          <rect width="40" height="40" rx="11" fill="var(--accent)"/>
+          <path d="M10 12c4.4-.7 7.4.5 10 3.2 2.6-2.7 5.6-3.9 10-3.2v15c-4.4-.6-7.4.5-10 3-2.6-2.5-5.6-3.6-10-3z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M20 16v12m4-9 3-1.2m-3 5 3-1.2" stroke="var(--logo-detail)" stroke-width="1.8" stroke-linecap="round"/>
+        </symbol>
+        <use href="#note-mark"/>
+      </svg>
+      <div><strong>自主トレノート</strong><small>自主トレーニング用紙の作成</small></div>
+    </div>
+    <nav aria-label="作成画面の移動">
+      <a href="#selection-title">種目一覧</a><a href="#editor-title">内容編集</a><a href="#preview-title">用紙プレビュー</a>
+    </nav>
+  </header>
+  <div class="notice">
+    <span class="status-dot" aria-hidden="true"></span>
+    <strong>開発用プレビュー・医療者確認前</strong>
+    <span>運動の適応・実施量は担当の医療者が判断してください。</span>
+  </div>
+
+  <main class="workspace">
+    <section class="controls" aria-label="用紙の作成操作">
+      <div class="section-heading">
+        <h1 id="selection-title">運動を選ぶ</h1>
+        <span id="count" class="count" role="status">0 / 4 種目</span>
+      </div>
+      <p class="subtext">用紙に載せる運動を2〜4種目選んでください。</p>
+      <label for="search" class="search-label">種目名で検索</label>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>
+        <input type="search" id="search" class="search-input" placeholder="例：膝、ストレッチ" autocomplete="off">
+      </div>
+      <div id="filters" class="filters" role="group" aria-label="部位で絞り込み"></div>
+      <section id="presets" class="presets" aria-labelledby="presets-label" hidden>
+        <h2 id="presets-label">候補セット <small>医療者確認前の候補</small></h2>
+        <p>現在の選択をセットの掲載順に置き換えます。</p>
+        <div id="preset-list" class="preset-list"></div>
+      </section>
+      <div class="catalog-heading"><span id="results" role="status"></span><span>もう一度選ぶと解除</span></div>
+      <div id="catalog" class="catalog" role="group" aria-label="運動一覧"></div>
+
+      <section class="editor-section" aria-labelledby="editor-title">
+        <h2 id="editor-title">運動の内容と掲載順</h2>
+        <p class="subtext">選んだ順に掲載します。内容と順番はここで変更できます。</p>
+        <div id="editors"></div>
+      </section>
+      <section class="editor-section" aria-labelledby="common-title">
+        <h2 id="common-title">用紙の共通情報</h2>
+        <div id="common" class="common-fields"></div>
+        <p class="privacy-note">氏名は印刷後に手書きします。入力内容はこの画面だけで使い、再読み込みで初期化します。</p>
+      </section>
+    </section>
+
+    <aside class="preview-panel" aria-labelledby="preview-title">
+      <div class="preview-heading">
+        <h2 id="preview-title">用紙プレビュー</h2><span id="sheet-format">A4縦・片面1枚</span>
+      </div>
+      <div class="paper-options">
+        <fieldset class="font-options">
+          <legend>本文の文字サイズ</legend>
+          <label><input type="radio" name="font" id="font-standard" value="standard" checked>標準</label>
+          <label><input type="radio" name="font" id="font-large" value="large">大きめ（高齢者向け）</label>
+        </fieldset>
+        <label><input type="checkbox" id="include-calendar" aria-controls="calendar-options calendar-paper">裏面に1か月の運動記録カレンダーを付ける</label>
+      </div>
+      <div id="calendar-options" class="calendar-options" hidden>
+        <label for="calendar-month">記録する月</label>
+        <input type="month" id="calendar-month" min="0001-01" max="9999-12" placeholder="YYYY-MM" autocomplete="off" disabled>
+        <div class="side-switch" role="group" aria-label="プレビューする面">
+          <button type="button" id="view-front" aria-controls="paper" aria-pressed="true">表面・運動メニュー</button>
+          <button type="button" id="view-back" aria-controls="calendar-paper" aria-pressed="false">裏面・カレンダー</button>
+        </div>
+      </div>
+      <div class="preview-stage" id="stage">
+        <div id="paper-wrap">
+          <article id="paper" class="paper" aria-label="自主トレ用紙">
+            <div id="paper-status" class="paper-status">医療者確認前・試し印刷用／患者配布不可</div>
+            <header class="paper-header"><h2>自主トレーニング</h2><svg class="paper-symbol" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#note-mark"/></svg></header>
+            <div class="paper-meta">
+              <div class="patient-line">お名前 <span></span> 様</div><div id="paper-date"></div>
+              <div id="paper-clinic"></div><div id="paper-therapist"></div>
+            </div>
+            <div id="paper-exercises" class="paper-exercises"></div>
+            <footer class="paper-footer">
+              <div class="frequency"><strong>実施頻度</strong><span id="paper-frequency"></span></div>
+              <div class="caution"><strong>運動するときの注意</strong><p id="paper-caution"></p></div>
+            </footer>
+          </article>
+          <article id="calendar-paper" class="paper calendar-paper" aria-label="裏面・運動記録カレンダー" hidden>
+            <div class="paper-status">医療者確認前・試し印刷用／患者配布不可</div>
+            <header class="paper-header">
+              <h2>運動記録カレンダー</h2>
+              <svg class="paper-symbol" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#note-mark"/></svg>
+            </header>
+            <h3 id="calendar-title"></h3>
+            <p class="calendar-instructions">運動した日は「実施」、しなかった日は「休み」の欄にチェックを入れましょう。</p>
+            <table class="calendar-grid" aria-labelledby="calendar-title">
+              <thead><tr><th scope="col">月</th><th scope="col">火</th><th scope="col">水</th><th scope="col">木</th><th scope="col">金</th><th scope="col">土</th><th scope="col">日</th></tr></thead>
+              <tbody id="calendar-days"></tbody>
+            </table>
+          </article>
+        </div>
+      </div>
+
+      <section class="output-panel" aria-labelledby="output-title">
+        <div class="output-title"><h2 id="output-title">仕上がりと出力</h2><span id="approval-status">未確認</span></div>
+        <div id="errors" class="errors" role="status" aria-live="polite"></div>
+        <div class="output-actions">
+          <button id="trial" class="secondary" disabled>確認用の試し印刷</button>
+          <button id="review" class="secondary" disabled>仕上がりを確認</button>
+          <button id="print" class="primary" disabled>印刷 / PDF保存</button>
+        </div>
+        <p id="duplex-guide" class="print-guide" hidden><strong>A4用紙1枚に表裏で印刷するには、印刷画面で「両面印刷・長辺とじ」を選んでください。</strong> PDFは表面、裏面の順に2ページになります。</p>
+        <p class="print-guide">印刷設定はA4縦、倍率100%、余白は既定、ヘッダーとフッターはオフにします。PDFは送信先で「PDFに保存」を選んでください。</p>
+      </section>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="print-block">出力できません。画面に戻り、種目数・必須項目・画像・用紙のはみ出しを確認してください。</div>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <form method="dialog">
+      <h2 id="review-title">配布前の仕上がり確認</h2>
+      <p>担当の医療者が、現在の用紙について3項目を確認してください。</p>
+      <label class="check"><input type="checkbox" required>運動の適応、姿勢・動作・実施量・注意事項を確認しました。</label>
+      <label class="check"><input type="checkbox" required>すべての画像が運動内容に合い、説明として適切なことを確認しました。</label>
+      <label class="check"><input type="checkbox" required>試し印刷で、印刷するすべての面の文字・画像・収まりを確認しました。</label>
+      <p class="subtext">掲載内容、順番、用紙設定を変更すると、確認は解除されます。</p>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-review" class="secondary">戻る</button>
+        <button class="primary" value="approved">医療者として確認し、出力を有効にする</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
